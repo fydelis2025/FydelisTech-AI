@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>fydelistech-AI | Turbinada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#1a1a2e', secondary: '#f72585', light: '#f0f4f8' },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto { content-visibility: auto; }
+            .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+            .scrollbar-hide::-webkit-scrollbar { display: none; }
+            .aba-ativa { @apply bg-secondary text-white shadow-lg; }
+            .aba-inativa { @apply bg-gray-100 text-gray-600 hover:bg-gray-200; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-primary to-[#16213e] font-sans min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl overflow-hidden flex flex-col h-[90vh] max-h-[850px]">
+        
+        <!-- Cabeçalho -->
+        <header class="bg-gradient-to-r from-primary to-secondary text-white p-4 flex justify-between items-center shadow-md">
+            <div class="text-center flex-1">
+                <h1 class="text-2xl font-bold tracking-wider">{{ nome_ia }}</h1>
+                <p class="text-sm opacity-80">⚡ Chat • Imagem • Vídeo • Histórico</p>
+            </div>
+            <div class="relative group">
+                <button class="flex items-center gap-2 bg-white/20 rounded-full py-1 px-3 hover:bg-white/30 transition">
+                    <img src="{{ usuario.foto }}" alt="Foto" class="w-8 h-8 rounded-full object-cover">
+                    <span class="text-sm hidden sm:inline">{{ usuario.nome.split(' ')[0] }}</span>
+                    <i class="fa fa-angle-down"></i>
+                </button>
+                <div class="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-lg p-2 hidden group-hover:block z-10">
+                    <a href="/logout" class="block px-4 py-2 text-gray-700 hover:bg-red-100 hover:text-red-600 rounded-lg transition">
+                        <i class="fa fa-sign-out mr-2"></i> Sair
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Abas -->
+        <div class="flex justify-around p-2 border-b border-gray-200 bg-white/80 overflow-x-auto">
+            <button id="abaChat" class="aba-ativa px-3 py-2 rounded-full font-medium transition-all text-sm"><i class="fa fa-comments mr-1"></i> Chat</button>
+            <button id="abaImagem" class="aba-inativa px-3 py-2 rounded-full font-medium transition-all text-sm"><i class="fa fa-picture-o mr-1"></i> Imagem</button>
+            <button id="abaVideo" class="aba-inativa px-3 py-2 rounded-full font-medium transition-all text-sm"><i class="fa fa-video-camera mr-1"></i> Vídeo</button>
+            <button id="abaHistorico" class="aba-inativa px-3 py-2 rounded-full font-medium transition-all text-sm"><i class="fa fa-history mr-1"></i> Histórico</button>
+        </div>
+
+        <!-- Área Principal -->
+        <div id="areaConteudo" class="flex-1 overflow-hidden relative">
+            
+            <!-- 🗨️ Chat -->
+            <div id="telaChat" class="absolute inset-0 flex flex-col">
+                <div id="chatMensagens" class="flex-1 p-5 overflow-y-auto scrollbar-hide bg-light/50 space-y-4">
+                    <div class="flex gap-3 max-w-[85%]">
+                        <div class="w-9 h-9 rounded-full bg-secondary text-white flex items-center justify-center flex-shrink-0 mt-1"><i class="fa fa-robot"></i></div>
+                        <div class="bg-white rounded-2xl rounded-tl-none p-3 shadow-sm"><p class="text-gray-700">Olá {{ usuario.nome }}! 🤖✨ Tudo pronto para conversar, desenhar ou criar vídeos!</p></div>
+                    </div>
+                </div>
+                <form id="formChat" class="p-4 border-t border-gray-200 bg-white flex gap-2">
+                    <input type="text" id="entradaChat" placeholder="Digite sua mensagem..." class="flex-1 p-3 px-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary">
+                    <button type="submit" class="bg-secondary text-white w-11 h-11 rounded-full flex items-center justify-center hover:scale-105 transition"><i class="fa fa-paper-plane"></i></button>
+                </form>
+            </div>
+
+            <!-- 🖼️ Imagem -->
+            <div id="telaImagem" class="absolute inset-0 hidden flex-col">
+                <div id="resultadoImagem" class="flex-1 p-5 overflow-y-auto scrollbar-hide bg-light/50 flex items-center justify-center">
+                    <p class="text-gray-500 text-center">Descreva o que deseja criar<br>Ex: "Um gato na lua, arte colorida"</p>
+                </div>
+                <form id="formImagem" class="p-4 border-t border-gray-200 bg-white flex gap-2">
+                    <input type="text" id="descricaoImagem" placeholder="O que desenhar?" class="flex-1 p-3 px-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary">
+                    <button type="submit" class="bg-secondary text-white px-5 py-2 rounded-full hover:scale-105 transition">Criar</button>
+                </form>
+            </div>
+
+            <!-- 🎬 Vídeo (NOVO) -->
+            <div id="telaVideo" class="absolute inset-0 hidden flex-col">
+                <div id="resultadoVideo" class="flex-1 p-5 overflow-y-auto scrollbar-hide bg-light/50 flex items-center justify-center">
+                    <p class="text-gray-500 text-center">Descreva a animação<br>Ex: "Uma flor abrindo devagar"</p>
+                </div>
+                <form id="formVideo" class="p-4 border-t border-gray-200 bg-white flex gap-2">
+                    <input type="text" id="descricaoVideo" placeholder="O que quer ver se mexendo?" class="flex-1 p-3 px-4 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-secondary">
+                    <button type="submit" class="bg-secondary text-white px-5 py-2 rounded-full hover:scale-105 transition">Criar</button>
+                </form>
+            </div>
+
+            <!-- 📜 Histórico -->
+            <div id="telaHistorico" class="absolute inset-0 hidden flex-col">
+                <div id="listaHistorico" class="flex-1 p-5 overflow-y-auto scrollbar-hide bg-light/50 space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --------------------------
+        // 🎯 CONTROLE DAS ABAS
+        // --------------------------
+        const abaChat = document.getElementById('abaChat');
+        const abaImagem = document.getElementById('abaImagem');
+        const abaVideo = document.getElementById('abaVideo');
+        const abaHistorico = document.getElementById('abaHistorico');
+        const telaChat = document.getElementById('telaChat');
+        const telaImagem = document.getElementById('telaImagem');
+        const telaVideo = document.getElementById('telaVideo');
+        const telaHistorico = document.getElementById('telaHistorico');
+
+        function mostrarAba(abaAtiva) {
+            [abaChat, abaImagem, abaVideo, abaHistorico].forEach(btn => btn.className = 'aba-inativa px-3 py-2 rounded-full font-medium transition-all text-sm');
+            [telaChat, telaImagem, telaVideo, telaHistorico].forEach(tela => tela.classList.add('hidden'));
+            
+            if(abaAtiva === 'chat') { abaChat.className = 'aba-ativa ...'; telaChat.classList.remove('hidden'); }
+            if(abaAtiva === 'imagem') { abaImagem.className = 'aba-ativa ...'; telaImagem.classList.remove('hidden'); }
+            if(abaAtiva === 'video') { abaVideo.className = 'aba-ativa ...'; telaVideo.classList.remove('hidden'); }
+            if(abaAtiva === 'historico') { abaHistorico.className = 'aba-ativa ...'; telaHistorico.classList.remove('hidden'); carregarHistoricoTela(); }
+        }
+
+        abaChat.onclick = () => mostrarAba('chat');
+        abaImagem.onclick = () => mostrarAba('imagem');
+        abaVideo.onclick = () => mostrarAba('video');
+        abaHistorico.onclick = () => mostrarAba('historico');
+
+        // --------------------------
+        // 💬 CHAT
+        // --------------------------
+        const formChat = document.getElementById('formChat');
+        const entradaChat = document.getElementById('entradaChat');
+        const chatMensagens = document.getElementById('chatMensagens');
+
+        function addMsg(texto, ehUsuario=false) {
+            const div = document.createElement('div');
+            div.className = `flex gap-3 max-w-[85%] ${ehUsuario ? 'ml-auto flex-row-reverse' : ''}`;
+            div.innerHTML = `
+                <div class="w-9 h-9 rounded-full ${ehUsuario ? 'bg-primary' : 'bg-secondary'} text-white flex items-center justify-center flex-shrink-0 mt-1"><i class="fa ${ehUsuario ? 'fa-user' : 'fa-robot'}"></i></div>
+                <div class="p-3 rounded-2xl shadow-sm ${ehUsuario ? 'bg-primary text-white rounded-tr-none' : 'bg-white text-gray-700 rounded-tl-none'}"><p>${texto}</p></div>`;
+            chatMensagens.appendChild(div);
+            chatMensagens.scrollTop = chatMensagens.scrollHeight;
+        }
+
+        formChat.onsubmit = async (e) => {
+            e.preventDefault();
+            const msg = entradaChat.value.trim();
+            if(!msg) return;
+            addMsg(msg, true); entradaChat.value = ''; addMsg("⚡ Pensando...");
+
+            const res = await fetch('/conversar', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({mensagem: msg}) });
+            const dados = await res.json();
+            chatMensagens.lastChild.remove();
+            addMsg(dados.conteudo);
+        };
+
+        // --------------------------
+        // 🖼️ GERAR IMAGEM (CORRIGIDO PARA MOSTRAR)
+        // --------------------------
+        const formImagem = document.getElementById('formImagem');
+        const descricaoImagem = document.getElementById('descricaoImagem');
+        const resultadoImagem = document.getElementById('resultadoImagem');
+
+        formImagem.onsubmit = async (e) => {
+            e.preventDefault();
+            const texto = descricaoImagem.value.trim();
+            if(!texto) return;
+            resultadoImagem.innerHTML = '<p class="text-gray-600">🎨 Desenhando... Aguarde, pode demorar um pouco!</p>';
+
+            try {
+                const res = await fetch('/gerar-imagem', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({descricao: texto})
+                });
+                const dados = await res.json();
+                
+                if(dados.erro) {
+                    resultadoImagem.innerHTML = `<p class="text-red-500">${dados.erro}</p>`;
+                } else {
+                    // ✅ Agora a imagem aparece corretamente
+                    resultadoImagem.innerHTML = `
+                        <div class="text-center space-y-3 w-full">
+                            <p class="text-green-600 font-medium">${dados.conteudo}</p>
+                            <img src="${dados.caminho}?t=${Date.now()}" class="max-w-full max-h-[450px] rounded-xl shadow-lg mx-auto" alt="Imagem Gerada" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x400?text=Erro+ao+Carregar+Imagem'">
+                        </div>`;
+                }
+            } catch (erro) {
+                resultadoImagem.innerHTML = `<p class="text-red-500">❌ Erro de conexão</p>`;
+            }
+        };
+
+        // --------------------------
+        // 🎬 GERAR VÍDEO (NOVO)
+        // --------------------------
+        const formVideo = document.getElementById('formVideo');
+        const descricaoVideo = document.getElementById('descricaoVideo');
+        const resultadoVideo = document.getElementById('resultadoVideo');
+
+        formVideo.onsubmit = async (e) => {
+            e.preventDefault();
+            const texto = descricaoVideo.value.trim();
+            if(!texto) return;
+            resultadoVideo.innerHTML = '<p class="text-gray-600">🎬 Criando animação... Isso é mais demorado, aguarde!</p>';
+
+            const res = await fetch('/gerar-video', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({descricao: texto})
+            });
+            const dados = await res.json();
+            
+            if(dados.erro) {
+                resultadoVideo.innerHTML = `<p class="text-red-500">${dados.erro}</p>`;
+            } else {
+                resultadoVideo.innerHTML = `
+                    <div class="text-center space-y-3 w-full">
+                        <p class="text-green-600 font-medium">${dados.conteudo}</p>
+                        <video controls autoplay loop class="max-w-full max-h-[400px] rounded-xl shadow-lg mx-auto">
+                            <source src="${dados.caminho}" type="video/mp4">
+                            Seu navegador não suporta vídeo.
+                        </video>
+                    </div>`;
+            }
+        };
+
+        // --------------------------
+        // 📜 HISTÓRICO
+        // --------------------------
+        const listaHistorico = document.getElementById('listaHistorico');
+        async function carregarHistoricoTela() {
+            listaHistorico.innerHTML = '<p class="text-gray-500 text-center">🔄 Carregando...</p>';
+            const res = await fetch('/carregar-historico');
+            const dados = await res.json();
+            
+            let html = '';
+            if(dados.midias.length > 0) {
+                html += `<h3 class="font-bold text-lg text-primary">📸 Mídias Criadas</h3>`;
+                dados.midias.reverse().forEach(item => {
+                    if(item.caminho.includes('.png')) {
+                        html += `<div class="bg-white p-3 rounded-xl shadow-sm"><p class="text-xs text-gray-500">${item.data}</p><p class="text-sm mb-2">${item.conteudo}</p><img src="${item.caminho}" class="max-w-full h-auto rounded-lg"></div>`;
+                    } else {
+                        html += `<div class="bg-white p-3 rounded-xl shadow-sm"><p class="text-xs text-gray-500">${item.data}</p><p class="text-sm mb-2">${item.conteudo}</p><video controls class="max-w-full h-auto rounded-lg"><source src="${item.caminho}" type="video/mp4"></video></div>`;
+                    }
+                });
+            }
+            if(dados.conversas.length > 0) {
+                html += `<h3 class="font-bold text-lg text-primary mt-6">💬 Conversas</h3>`;
+                dados.conversas.reverse().forEach(item => {
+                    html += `<div class="bg-white p-3 rounded-xl shadow-sm"><p class="text-xs text-gray-500">${item.data}</p><p class="text-sm">${item.conteudo}</p></div>`;
+                });
+            }
+            if(!html) html = '<p class="text-gray-500 text-center">Nenhum histórico ainda.</p>';
+            listaHistorico.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
